@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCare - OPD Registration</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    padding: 25px 15px;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #172554;
+}
+.container {
+    max-width: 520px;
+    margin: 25px auto;
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px #00000012;
+}
+h1 { text-align: center; margin-top: 0; }
+.subtitle { text-align: center; color: #64748b; }
+label {
+    display: block;
+    margin: 16px 0 7px;
+    font-weight: bold;
+}
+input, select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 16px;
+}
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 22px;
+    border: 0;
+    border-radius: 9px;
+    background: #087e8b;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:disabled { opacity: .6; cursor: wait; }
+.message { margin-top: 15px; color: #dc2626; }
+.success { display: none; text-align: center; }
+.token {
+    font-size: 54px;
+    font-weight: bold;
+    color: #087e8b;
+    margin: 12px;
+}
+.info {
+    background: #f0fdfa;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    text-align: left;
+    line-height: 1.8;
+}
+.estimate {
+    background: #fff7ed;
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: 15px;
+    color: #9a3412;
+}
+.track { background: #166534; }
+.small { color: #64748b; font-size: 13px; }
+
+:root{--ink:#17363b;--teal:#116b65;--muted:#62777b;--line:#dce6e5;--bg:#f3f7f6} body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5} button,input,select{font:inherit} button,a,input,select{transition:background .18s,border-color .18s,box-shadow .18s} :focus-visible{outline:3px solid #439e95;outline-offset:3px} h1,h2,h3{letter-spacing:-.035em} .muted,.small,.subtitle{color:var(--muted)} button.action,.registration-link,button.track,#submitBtn,.popupBox button{background:var(--teal);color:white} button.action:hover,.registration-link:hover,#submitBtn:hover{background:#0c514d} input,select{border-color:var(--line);background:#fff;color:var(--ink)} .panel,.stat,.container,.card{border:1px solid var(--line);box-shadow:0 5px 20px #17363b08;border-radius:16px} .status-occupied{background:#e5ecee;color:#344d58} .status-available{background:#e2f1eb;color:#17634f} .status-cleaning{background:#f5eedf;color:#79591c} .status-reserved{background:#e8eef5;color:#405b78} .brandmark{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:#dcefeb;color:#116b65;vertical-align:middle;margin-right:10px} .brandmark svg{width:25px;height:25px} .ico{width:21px;height:21px;vertical-align:middle;flex-shrink:0} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+ .container,.card{max-width:520px;margin:30px auto;padding:32px} h1{color:var(--ink);font-size:27px} .token{color:var(--teal);font-variant-numeric:tabular-nums;letter-spacing:-.06em} .info{background:#f0f5f4;border:1px solid var(--line);overflow-wrap:anywhere} .estimate{background:#f4f6f5;color:var(--ink);border:1px solid var(--line)} .status{color:var(--teal)} .brandmark{display:flex;margin:0 auto 12px;width:52px;height:52px} @media(max-width:520px){.container,.card{padding:22px;margin:12px auto}} </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="registrationForm">
+        <span class="brandmark"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3 12h5l2-4 3 8 2-4h6"/></svg></span><h1>SmartCare Hospital</h1>
+        <p class="subtitle">OPD Patient Registration</p>
+
+        <form id="opdForm">
+            <label>Patient Name</label>
+            <input type="text" id="name" placeholder="Enter full name" required>
+
+            <label>Age</label>
+            <input type="number" id="age" min="1" max="120"
+                   placeholder="Enter age" required>
+
+            <label>Mobile Number</label>
+            <input type="tel" id="mobile" pattern="[0-9]{10}"
+                   maxlength="10" placeholder="10-digit mobile number" required>
+
+            <label>Select Doctor</label>
+            <select id="doctor" required>
+                <option value="">Select a doctor</option>
+            </select>
+
+            <button type="submit" id="submitBtn">Register & Get Token</button>
+            <p class="message" id="errorMessage"></p>
+        </form>
+    </div>
+
+    <div class="success" id="successScreen">
+        <h1>Registration Successful!</h1>
+        <p>Your OPD Token Number</p>
+        <div class="token" id="tokenNumber">--</div>
+
+        <div class="info">
+            <div><b>Patient ID:</b> <span id="patientId"></span></div>
+            <div><b>Doctor:</b> <span id="doctorName"></span></div>
+            <div><b>Queue Position:</b> <span id="queuePosition"></span></div>
+        </div>
+
+        <div class="estimate">
+            <b>Estimated Waiting Time</b>
+            <div id="estimatedTime" style="font-size:25px;font-weight:bold;margin-top:8px"></div>
+            <p class="small">Approximate estimate based on 10 minutes per patient ahead of you.</p>
+        </div>
+
+        <button class="track" id="trackBtn" type="button">
+            Track My Token Live
+        </button>
+        <p class="small">Keep the tracking page open to receive the "You have been called" notification.</p>
+    </div>
+</div>
+
+<script>
+const doctorSelect = document.getElementById("doctor");
+
+async function loadDoctors() {
+    try {
+        const response = await fetch("/api/opd/doctors");
+        const doctors = await response.json();
+
+        Object.entries(doctors).forEach(([id, doctor]) => {
+            const option = document.createElement("option");
+            option.value = id;
+            option.textContent = doctor.name + " - " + doctor.specialty;
+            doctorSelect.appendChild(option);
+        });
+    } catch (error) {
+        document.getElementById("errorMessage").textContent =
+            "Doctors could not be loaded. Please refresh the page.";
+    }
+}
+
+loadDoctors();
+
+document.getElementById("opdForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("submitBtn");
+    const error = document.getElementById("errorMessage");
+    button.disabled = true;
+    button.textContent = "Registering...";
+    error.textContent = "";
+
+    const patientData = {
+        name: document.getElementById("name").value.trim(),
+        age: document.getElementById("age").value,
+        mobile: document.getElementById("mobile").value.trim(),
+        doctor_id: doctorSelect.value
+    };
+
+    try {
+        const response = await fetch("/api/opd/register", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(patientData)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Registration failed.");
+        }
+
+        const patient = data.patient;
+        const position = Number(data.waiting_position || 1);
+        const waitMinutes = Math.max(0, position - 1) * 10;
+
+        document.getElementById("tokenNumber").textContent = patient.token;
+        document.getElementById("patientId").textContent = patient.id;
+        document.getElementById("doctorName").textContent = patient.doctor_name;
+        document.getElementById("queuePosition").textContent = position;
+
+        document.getElementById("estimatedTime").textContent =
+            waitMinutes === 0 ? "You may be called shortly" : "About " + waitMinutes + " minutes";
+
+        const trackingUrl = data.tracking_url ||
+            ("/opd/track/" + encodeURIComponent(patient.id));
+
+        document.getElementById("trackBtn").onclick = function() {
+            window.location.href = trackingUrl;
+        };
+
+        document.getElementById("registrationForm").style.display = "none";
+        document.getElementById("successScreen").style.display = "block";
+        window.location.href = trackingUrl;
+
+    } catch (err) {
+        error.textContent = err.message || "Something went wrong. Please try again.";
+        button.disabled = false;
+        button.textContent = "Register & Get Token";
+    }
+});
+</script>
+</body>
+</html>

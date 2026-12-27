@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCare - Live Token Tracking</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#edf4f8;color:#172b4d}
+.card{max-width:520px;margin:35px auto;background:white;padding:28px;border-radius:18px;box-shadow:0 8px 28px #00000012;text-align:center}
+h1{color:#07838c}
+.token{font-size:58px;color:#07838c;font-weight:bold;margin:12px}
+.info{background:#f3f6fc;padding:15px;border-radius:10px;margin:12px 0;text-align:left}
+.status{font-size:23px;font-weight:bold;color:#d97706}
+.position{font-size:35px;font-weight:bold}
+.small{color:#667085;font-size:13px}
+#callPopup{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:center;justify-content:center;padding:20px}
+.popupBox{background:white;border-radius:18px;padding:30px;text-align:center;max-width:420px;width:100%;box-shadow:0 10px 40px #0005}
+.popupBox h2{color:#07883d;font-size:27px}
+.popupBox p{font-size:18px}
+.popupBox button{background:#07838c;color:white;border:0;padding:13px 25px;border-radius:8px;font-size:16px}
+.calledBanner{display:none;background:#e5f8ef;color:#087443;padding:15px;border-radius:10px;font-weight:bold;margin-top:15px}
+
+:root{--ink:#17363b;--teal:#116b65;--muted:#62777b;--line:#dce6e5;--bg:#f3f7f6} body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5} button,input,select{font:inherit} button,a,input,select{transition:background .18s,border-color .18s,box-shadow .18s} :focus-visible{outline:3px solid #439e95;outline-offset:3px} h1,h2,h3{letter-spacing:-.035em} .muted,.small,.subtitle{color:var(--muted)} button.action,.registration-link,button.track,#submitBtn,.popupBox button{background:var(--teal);color:white} button.action:hover,.registration-link:hover,#submitBtn:hover{background:#0c514d} input,select{border-color:var(--line);background:#fff;color:var(--ink)} .panel,.stat,.container,.card{border:1px solid var(--line);box-shadow:0 5px 20px #17363b08;border-radius:16px} .status-occupied{background:#e5ecee;color:#344d58} .status-available{background:#e2f1eb;color:#17634f} .status-cleaning{background:#f5eedf;color:#79591c} .status-reserved{background:#e8eef5;color:#405b78} .brandmark{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:#dcefeb;color:#116b65;vertical-align:middle;margin-right:10px} .brandmark svg{width:25px;height:25px} .ico{width:21px;height:21px;vertical-align:middle;flex-shrink:0} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+ .container,.card{max-width:520px;margin:30px auto;padding:32px} h1{color:var(--ink);font-size:27px} .token{color:var(--teal);font-variant-numeric:tabular-nums;letter-spacing:-.06em} .info{background:#f0f5f4;border:1px solid var(--line);overflow-wrap:anywhere} .estimate{background:#f4f6f5;color:var(--ink);border:1px solid var(--line)} .status{color:var(--teal)} .brandmark{display:flex;margin:0 auto 12px;width:52px;height:52px} @media(max-width:520px){.container,.card{padding:22px;margin:12px auto}} .patient-action {display:block;width:100%;margin:10px 0;padding:12px;border:0;border-radius:10px;background:#116b65;color:white;font-weight:600;cursor:pointer}.patient-action[data-action="cancel"] {background:#fff0f0;color:#a33140}</style>
+</head>
+<body>
+
+<div class="card">
+<span class="brandmark"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3 12h5l2-4 3 8 2-4h6"/></svg></span><h1>SmartCare Demo</h1>
+<p>Live OPD Token Tracking</p>
+
+<p>Your Token Number</p>
+<div class="token" id="token">--</div>
+
+<div class="info">
+<p><strong>Doctor:</strong> <span id="doctor">Loading...</span></p>
+<p><strong>Specialty:</strong> <span id="specialty">--</span></p>
+<p><strong>Status:</strong> <span class="status" id="status">Loading...</span></p>
+<p><strong>Waiting Position:</strong> <span class="position" id="position">--</span></p>
+</div>
+
+<div class="calledBanner" id="calledBanner">
+You have been called! Please proceed to the doctor.
+</div>
+
+<div id="patientActions"></div><p class="small" id="lastUpdated">Checking your queue...</p>
+<p class="small">Simulation only. Keep this page open to receive demo call updates from another tab in this browser.</p>
+</div>
+
+<div id="callPopup">
+    <div class="popupBox">
+        <h2>You have been called!</h2>
+        <p>Please proceed to the doctor.</p>
+        <p id="popupDoctor"></p>
+        <button onclick="closePopup()">OK</button>
+    </div>
+</div>
+
+<script src="/demo.js"></script>
+<script>
+const patientId = new URLSearchParams(location.search).get("id") || "";
+let previousStatus = null;
+let popupShown = false;
+
+function closePopup(){
+    document.getElementById("callPopup").style.display = "none";
+}
+
+async function refreshStatus(){
+    try{
+        const response = await fetch(
+            "/api/opd/patient/" + encodeURIComponent(patientId),
+            {cache:"no-store"}
+        );
+
+        const data = await response.json();
+
+        if(!response.ok){
+            throw new Error(data.error || "Unable to find patient");
+        }
+
+        document.getElementById("token").textContent = data.token;
+        document.getElementById("doctor").textContent = data.doctor_name;
+        document.getElementById("specialty").textContent = data.specialty;
+        document.getElementById("status").textContent = data.status;
+
+        document.getElementById("position").textContent =
+            data.status === "Waiting"
+                ? (data.waiting_position ?? "-")
+                : (data.status === "Called" ? "Your turn" : "-");
+
+        document.getElementById("lastUpdated").textContent =
+            "Last updated: " + new Date().toLocaleTimeString();
+
+        if(data.status === "Called" && previousStatus !== "Called" && !popupShown){
+            popupShown = true;
+            document.getElementById("popupDoctor").textContent =
+                "Doctor: " + data.doctor_name;
+
+            document.getElementById("callPopup").style.display = "flex";
+            document.getElementById("calledBanner").style.display = "block";
+
+
+        }
+
+        const actions = document.getElementById('patientActions');
+        const choices = [];
+        if(data.status==='Unattended'&&!data.rejoined) choices.push(['rejoin','Rejoin After 5 Appointments']);
+        if(data.status==='Awaiting Reports') choices.push(['ready','Reports Ready']);
+        if(['Waiting','Called','Unattended','Awaiting Reports','Report Ready'].includes(data.status)) choices.push(['cancel','Cancel Appointment']);
+        actions.innerHTML=choices.map(([a,l])=>`<button class="patient-action" data-action="${a}">${l}</button>`).join('');
+        if(data.status==='Unattended') actions.insertAdjacentHTML('afterbegin', '<p>Your appointment was missed. You can rejoin once, after up to five waiting patients.</p>');
+        if(data.status==='Waiting' && data.rejoined) actions.insertAdjacentHTML('afterbegin', '<p>Successfully rejoined the queue. Your original token is retained.</p>');
+        if(data.status==='Awaiting Reports') actions.insertAdjacentHTML('afterbegin', '<p>When your reports are ready, notify the hospital using the button below.</p>');
+        if(data.status==='Report Ready') actions.insertAdjacentHTML('afterbegin', '<p>Report review requested. Please wait for your doctor to call you.</p>');
+        if(data.status==='Cancelled') actions.insertAdjacentHTML('afterbegin', '<p>Your appointment has been cancelled.</p>');
+        if(data.status==='Waiting') actions.insertAdjacentHTML('afterbegin',`<p>Estimated wait: ${Math.max(0,(data.waiting_position||1)-1)*10} min (approx.)</p>`);
+        if(data.status !== "Called"){
+            popupShown=false;
+            closePopup();
+            document.getElementById("calledBanner").style.display = "none";
+        }
+
+        previousStatus = data.status;
+
+    }catch(error){
+        document.getElementById("status").textContent = "Connection error";
+        document.getElementById("lastUpdated").textContent = error.message;
+    }
+}
+
+// Ask permission for browser notifications while the patient page is open.
+
+
+document.getElementById('patientActions').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
+ if(a==='cancel'&&!confirm('Cancel your appointment?'))return;
+ b.disabled=true;try{const r=await fetch('/api/opd/action/'+encodeURIComponent(patientId)+'/'+a,{method:'POST'});const d=await r.json();if(!r.ok)throw Error(d.error);await refreshStatus();}catch(e){alert(e.message);}finally{b.disabled=false;}
+});
+refreshStatus();
+setInterval(refreshStatus, 3000);
+</script>
+<p style="text-align:center"><a href="/">Return to demo dashboard</a></p>
+</body>
+</html>

@@ -1,0 +1,1760 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCare Hospital Dashboard</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #25324a;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 235px;
+    flex-shrink: 0;
+    background: #172554;
+    color: white;
+    padding: 24px 15px;
+}
+
+.brand {
+    font-size: 25px;
+    font-weight: bold;
+    margin: 0 10px 8px;
+}
+
+.subtitle {
+    color: #c7d2fe;
+    font-size: 13px;
+    margin: 0 10px 28px;
+}
+
+.nav-btn {
+    width: 100%;
+    border: none;
+    color: #e0e7ff;
+    background: transparent;
+    padding: 13px 12px;
+    margin: 3px 0;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+    background: #3346a8;
+    color: white;
+}
+
+main {
+    flex: 1;
+    min-width: 0;
+    padding: 26px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+h1 {
+    margin: 0 0 7px;
+    font-size: 27px;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+.muted {
+    color: #68758b;
+    font-size: 14px;
+}
+
+.panel,
+.stat {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 14px #1d355710;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(130px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.stat {
+    margin-bottom: 0;
+    padding: 19px;
+}
+
+.stat-label {
+    color: #68758b;
+    font-size: 14px;
+}
+
+.stat-number {
+    font-size: 29px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.bed-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.bed-card {
+    border: 1px solid #e0e7f0;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.bed-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.bed-heading h3 {
+    margin: 0;
+}
+
+.status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: bold;
+    background: #e5e7eb;
+}
+
+.status-available {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-occupied {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-cleaning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-reserved {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+select,
+button.action {
+    width: 100%;
+    padding: 11px;
+    border-radius: 8px;
+    border: 1px solid #d5ddeb;
+    font-size: 14px;
+}
+
+select {
+    background: white;
+    color: #25324a;
+    margin-top: 8px;
+}
+
+button.action {
+    margin-top: 10px;
+    border: none;
+    color: white;
+    background: #3157d5;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button.action:hover {
+    background: #2444b5;
+}
+
+button.action:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.noise-status {
+    font-size: 26px;
+    font-weight: bold;
+    margin: 12px 0 20px;
+}
+
+.noise-detected {
+    color: #dc2626;
+}
+
+.noise-silent {
+    color: #15803d;
+}
+
+.noise-offline {
+    color: #d97706;
+}
+
+.reading {
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.alert {
+    border: 1px solid #e0e7f0;
+    border-left: 5px solid #dc2626;
+    border-radius: 9px;
+    padding: 15px;
+    margin: 12px 0;
+}
+
+.alert.acknowledged {
+    border-left-color: #16a34a;
+    opacity: 0.75;
+}
+
+.alert button {
+    margin-top: 10px;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 12px;
+    cursor: pointer;
+    background: #e5e7eb;
+}
+
+.message {
+    font-size: 13px;
+    margin-top: 8px;
+    min-height: 16px;
+}
+
+.success-text {
+    color: #15803d;
+}
+
+.error-text {
+    color: #dc2626;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.opd-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: end;
+    margin: 22px 0;
+}
+
+.opd-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.opd-table-wrap {
+    overflow-x: auto;
+}
+
+.opd-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.opd-table th,
+.opd-table td {
+    padding: 13px 11px;
+    text-align: left;
+    border-bottom: 1px solid #e0e7f0;
+}
+
+.opd-table th {
+    background: #f3f6fb;
+    color: #52627a;
+}
+
+.opd-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.opd-waiting {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.opd-called {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.opd-completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.opd-message {
+    margin: 12px 0;
+    min-height: 18px;
+    font-size: 14px;
+}
+
+.registration-link {
+    display: inline-block;
+    background: #3157d5;
+    color: white;
+    text-decoration: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 850px) {
+
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+
+    main {
+        padding: 15px;
+    }
+
+    .bed-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stat {
+        padding: 13px;
+    }
+
+    .stat-number {
+        font-size: 24px;
+    }
+
+    .opd-controls {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+:root{--ink:#17363b;--teal:#116b65;--muted:#62777b;--line:#dce6e5;--bg:#f3f7f6} body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5} button,input,select{font:inherit} button,a,input,select{transition:background .18s,border-color .18s,box-shadow .18s} :focus-visible{outline:3px solid #439e95;outline-offset:3px} h1,h2,h3{letter-spacing:-.035em} .muted,.small,.subtitle{color:var(--muted)} button.action,.registration-link,button.track,#submitBtn,.popupBox button{background:var(--teal);color:white} button.action:hover,.registration-link:hover,#submitBtn:hover{background:#0c514d} input,select{border-color:var(--line);background:#fff;color:var(--ink)} .panel,.stat,.container,.card{border:1px solid var(--line);box-shadow:0 5px 20px #17363b08;border-radius:16px} .status-occupied{background:#e5ecee;color:#344d58} .status-available{background:#e2f1eb;color:#17634f} .status-cleaning{background:#f5eedf;color:#79591c} .status-reserved{background:#e8eef5;color:#405b78} .brandmark{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:#dcefeb;color:#116b65;vertical-align:middle;margin-right:10px} .brandmark svg{width:25px;height:25px} .ico{width:21px;height:21px;vertical-align:middle;flex-shrink:0} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.sidebar{background:#12383e;width:248px;padding:28px 17px;position:sticky;top:0;height:100vh;overflow:auto}.brand{font-size:23px;letter-spacing:-.05em;display:flex;align-items:center;margin:0 4px 10px}.subtitle{color:#b3cdcc;font-size:12px;margin:0 5px 34px}.nav-btn{display:flex;align-items:center;gap:12px;color:#c5d9d9;font-size:14px;padding:13px 12px}.nav-btn:hover,.nav-btn.active{background:#24545a;color:white}.nav-btn.active{box-shadow:inset 3px 0 #82c7b9} main{padding:32px;max-width:1600px;margin:auto;align-self:flex-start;width:100%}.topbar{padding-bottom:20px;border-bottom:1px solid var(--line)} h1{font-size:30px} h2{font-size:19px}.stat{position:relative;min-height:120px}.stat .ico{position:absolute;right:16px;top:18px;color:var(--teal)}.stat-number{font-size:34px;font-variant-numeric:tabular-nums}.stat-label{padding-right:24px}.bed-card{background:#f9fbfa;border-color:var(--line);transition:background .2s}.bed-heading h3{display:flex;gap:10px;align-items:center}.bed-heading .ico{color:var(--teal)}.status{transition:background .25s,color .25s}.noise-status{display:flex;align-items:center;gap:16px}.wave{display:inline-flex;align-items:center;gap:4px;height:38px;color:inherit}.wave i{display:block;width:4px;height:30px;border-radius:5px;background:currentColor;transform:scaleY(.3)}.noise-silent .wave i,.noise-detected .wave i{animation:wave 1.1s ease-in-out infinite alternate}.noise-detected .wave i{animation-duration:.55s}.noise-offline .wave{opacity:.4}@keyframes wave{to{transform:scaleY(1)}} .heart-active .ico{color:#b33c46;animation:beat 1.5s ease-in-out infinite}@keyframes beat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.18)}25%{transform:scale(1.04)}} #connection-status{padding:9px 14px;border:1px solid var(--line);border-radius:30px;background:white;font-size:13px;font-weight:600}.alert{background:#fffafa;border-left-color:#b33c46}.alert.acknowledged{background:#f6faf8;opacity:1}.alert button{background:#e3efed;color:#14564f;font-weight:600}.opd-table th{background:#edf3f2}.opd-table td{border-color:var(--line)} .demo-note{font-size:12px;color:#b3cdcc;margin:28px 8px 0}.section-kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#b3cdcc;margin:0 12px 12px}.noise-status .wave{flex-shrink:0}.noise-status{font-size:24px} @media(max-width:850px){.sidebar{position:static;height:auto;width:100%;display:flex;flex-wrap:wrap;gap:5px;padding:16px}.brand,.subtitle{width:100%;margin:0}.nav-btn{width:auto;flex:1 1 140px;margin:0}.section-kicker,.demo-note{display:none}main{padding:20px}} @media(max-width:520px){main{padding:14px}.stat{min-height:100px}.stat-number{font-size:27px}.stat .ico{right:9px;top:10px;width:17px}.stat-label{font-size:12px}.noise-status{font-size:20px}.panel{padding:17px}}
+.em-progress{border-left-color:#a87932}.alert.acknowledged{opacity:1}.alert .action{max-width:240px}.alert p{margin:10px 0}.alert h3{margin-top:24px}
+.admission-form input,.admission-form select{width:100%;padding:10px;border:1px solid #cbd5d9;border-radius:8px;margin:5px 0 12px;font:inherit;background: white;color:#103c43}.admission-form label{display:block;font-size:13px;font-weight:600}.admission-form p{overflow-wrap:anywhere}.admission-form button{margin-bottom:5px}.admission-form h3{margin-top:0}
+
+#dashboard-beds,#verification-beds{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.ward-bed{cursor:pointer;background:#fff;border:1px solid #dce5e5;transition:transform .2s,border-color .2s}.ward-bed:hover{transform:translateY(-2px);border-color:currentColor}.ward-illustration svg{height:85px;width:100%;display:block}.ward-bed .bed-heading{flex-wrap:wrap}.ward-bed .muted{font-size:12px}.ward-bed.status-available{color:#28776b}.ward-bed.status-reserved{color:#536d9b}.ward-bed.status-occupied{color:#a45151}.ward-bed.status-cleaning{color:#96732e}dialog::backdrop{background:#103c4366}@media(max-width:850px){ #dashboard-beds,#verification-beds{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.ward-bed{transition:none}.ward-bed:hover{transform:none}}
+
+.opd-mini {margin:3px;padding:7px 10px;font-size:12px;border-radius:8px} .opd-mini.unattended,.opd-missed {background:#fff0d5;color:#895800} .opd-mini.cancel {background:#fbe8e8;color:#9e303b} .opd-mini.reports,.opd-mini.ready,.opd-report {background:#e5edff;color:#34568b} .emergency-heart {width:30px;height:30px;margin-right:8px;color:#bc3448} .heart-active .emergency-heart {animation:beat .85s ease-in-out infinite;filter:drop-shadow(0 0 5px #e99aa4)} .alert.heart-active {border:2px solid #dc7884;background:linear-gradient(120deg,#fff0f2,#fff)} .stat.heart-active {border:2px solid #dc7884} .sidebar {background:linear-gradient(160deg,#12383e,#0a5555)} .stat {transition:box-shadow .2s,transform .2s} .stat:hover {box-shadow:0 8px 24px #103c431a;transform:translateY(-2px)} @media(prefers-reduced-motion:reduce) { .heart-active .emergency-heart {animation:none} .stat:hover {transform:none} }
+</style>
+<style>
+#page-title {display:flex;align-items:center;gap:14px;line-height:1.2} .heading-icon {display:inline-flex;align-items:center;justify-content:center;width:68px;height:68px;flex:0 0 68px;border-radius:19px;background:#e1f1ed;color:#0f766e;box-shadow:0 4px 14px #103c4312} .heading-icon svg {width:54px;height:54px;overflow:visible} .heading-icon[data-kind="emergencies"] {background:#fff0f2;color:#bc3448} .heading-icon[data-kind="opd"] {background:#e8eef9;color:#456b9e} .brandmark svg,.anatomy {transform-origin:center;transform-box:fill-box;animation:headingBeat 1.4s infinite ease-in-out} .heading-icon.urgent .anatomy {animation-duration:.85s} .heading-icon.urgent {box-shadow:0 0 18px #d44b6050} .bed-motion {transform-origin:center;transform-box:fill-box;animation:headingZoom 2s infinite ease-in-out} .tick-motion {stroke-dasharray:1;animation:headingTick 2.4s infinite ease-in-out} .sound-motion {transform-origin:center;transform-box:fill-box;animation:headingWave .9s infinite alternate ease-in-out} .heading-icon.noise-offline .sound-motion {animation:none;opacity:.45} .heading-icon.noise-detected .sound-motion {animation-duration:.4s} .queue-motion>g {transform-origin:center;transform-box:fill-box;animation:headingQueue 1.8s infinite ease-in-out} @keyframes headingBeat {0%,45%,100% {transform:scale(1)} 12% {transform:scale(1.18)} 23% {transform:scale(1.03)} 32% {transform:scale(1.13)}} @keyframes headingZoom {0%,100% {transform:scale(.94)} 50% {transform:scale(1.13)}} @keyframes headingTick {0%,10% {stroke-dashoffset:1;opacity:0} 45%,75% {stroke-dashoffset:0;opacity:1} 100% {stroke-dashoffset:1;opacity:0}} @keyframes headingWave {from {transform:scaleY(.35)} to {transform:scaleY(1)}} @keyframes headingQueue {0%,100% {transform:translateY(0);opacity:.7} 45% {transform:translateY(-5px);opacity:1}} @media(max-width:520px) { .heading-icon {width:48px;height:48px;flex-basis:48px} .heading-icon svg {width:38px;height:38px} #page-title {font-size:24px;gap:9px} } @media(prefers-reduced-motion:reduce) { .heading-icon *, .brandmark svg {animation:none!important} .tick-motion {stroke-dashoffset:0;opacity:1} }
+</style></head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="brand"><span class="brandmark"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3 12h5l2-4 3 8 2-4h6"/></svg></span>SmartCare</div>
+
+    <div class="subtitle">
+        Hospital operations platform
+    </div>
+
+    <div class="section-kicker">Workspace</div>
+    <button class="nav-btn active" data-page="dashboard">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Dashboard
+    </button>
+
+    <button class="nav-btn" data-page="beds">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v15m18-8v8M3 17h18M3 12h18v5M8 12V8h9a4 4 0 0 1 4 4"/><rect x="4" y="8" width="4" height="4" rx="1"/></svg> Bed Management
+    </button>
+
+    <button class="nav-btn" data-page="verification">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg> Bed Verification
+    </button>
+
+    <button class="nav-btn" data-page="noise">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg> Noise Monitoring
+    </button>
+
+    <button class="nav-btn" data-page="emergencies">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3 12h5l2-4 3 8 2-4h6"/></svg> Emergency Alerts
+    </button>
+
+    <button class="nav-btn" data-page="opd">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M15 5v14M6 10h6m-6 4h4"/></svg> OPD Queue
+    </button>
+
+    <button class="nav-btn" data-page="settings">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg> Settings
+    </button>
+
+<div class="demo-note">Aavishkar • Research prototype<br>Demo data only</div></aside>
+
+<main>
+
+<header class="topbar">
+
+    <div>
+        <h1 id="page-title">Dashboard</h1>
+
+        <div class="muted">
+            SmartCare Hospital live monitoring
+        </div>
+    </div>
+
+    <div id="connection-status" class="muted">
+        Connecting...
+    </div>
+
+</header>
+
+<!-- DASHBOARD -->
+
+<section id="page-dashboard">
+
+    <div class="stats">
+
+        <div class="stat">
+            <div class="stat-label">Total Beds</div><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v15m18-8v8M3 17h18M3 12h18v5M8 12V8h9a4 4 0 0 1 4 4"/><rect x="4" y="8" width="4" height="4" rx="1"/></svg>
+            <div class="stat-number" id="total-beds">8</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Available Beds</div><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v15m18-8v8M3 17h18M3 12h18v5M8 12V8h9a4 4 0 0 1 4 4"/><rect x="4" y="8" width="4" height="4" rx="1"/></svg>
+            <div class="stat-number" id="available-beds">8</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Occupied Beds</div><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v15m18-8v8M3 17h18M3 12h18v5M8 12V8h9a4 4 0 0 1 4 4"/><rect x="4" y="8" width="4" height="4" rx="1"/></svg>
+            <div class="stat-number" id="occupied-beds">0</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Active Emergencies</div><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3 12h5l2-4 3 8 2-4h6"/></svg>
+            <div class="stat-number" id="emergency-count">0</div>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Bed Status Overview</h2>
+
+        <div class="bed-grid" id="dashboard-beds"></div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Noise Monitoring</h2>
+
+        <div id="dashboard-noise"
+             class="noise-status noise-offline">
+            Connecting...
+        </div>
+
+        <div class="reading">
+            Relative sensor reading:
+            <span id="dashboard-level">0</span>
+        </div>
+
+        <p class="muted">
+            Relative sound sensor reading, not decibels.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- BED MANAGEMENT -->
+
+<section id="page-beds" class="hidden">
+
+    <div class="panel">
+
+        <h2>Bed Management</h2>
+
+        <p class="muted">
+            Select a status and click Update Status.
+        </p>
+
+        <div class="bed-grid" id="management-beds"></div>
+        <h2 style="margin-top:28px">Admitted patient profiles</h2><p class="muted">General Ward · Demo records only</p>
+        <div id="admission-cards" class="bed-grid"></div><p id="admission-message" role="status" class="message"></p>
+        <h2 style="margin-top:28px">Bed activity history</h2><div id="bed-history" class="opd-table-wrap"></div>
+
+    </div>
+
+</section>
+
+<!-- BED VERIFICATION -->
+
+<section id="page-verification" class="hidden">
+
+    <div class="panel">
+
+        <h2>Bed Verification</h2>
+
+        <p class="muted">
+            Current saved bed statuses.
+        </p>
+
+        <div class="bed-grid" id="verification-beds"></div>
+
+    </div>
+
+</section>
+
+<!-- NOISE MONITORING -->
+
+<section id="page-noise" class="hidden">
+
+    <div class="panel">
+
+        <h2>Noise Monitoring</h2>
+
+        <div id="noise-status"
+             class="noise-status noise-offline">
+            Connecting...
+        </div>
+
+        <div class="reading">
+            Relative sensor reading:
+            <span id="noise-level">0</span>
+        </div>
+
+        <p class="muted">
+            The alert remains active until eight seconds
+            have passed without excessive noise.
+        </p>
+
+    </div>
+
+<div class="panel"><h2>Environment summary</h2><p class="muted">This server session · online monitoring only</p><div class="noise-metrics">
+<div><small>Noise events</small><strong id="nm-count">—</strong></div><div><small>Current alert</small><strong id="nm-current">—</strong></div><div><small>Total alert duration</small><strong id="nm-total">—</strong></div><div><small>Quiet environment</small><strong id="nm-quiet">—</strong></div></div><p class="muted">Alert duration includes the Arduino's eight-second quiet hold. Offline time is excluded. Sensor readings are relative, not calibrated dB.</p></div>
+<div class="panel"><h2>Noise event history</h2><p class="muted">Latest 100 events</p><div style="overflow-x:auto"><table class="opd-table" style="width:100%"><thead><tr><th>Started</th><th>Ended</th><th>Duration</th><th>Status</th></tr></thead><tbody id="nm-history"></tbody></table></div></div>
+<style>.noise-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}.noise-metrics div{padding:18px;background:#f4f7f8;border:1px solid #dce5e5;border-radius:12px}.noise-metrics small{display:block;color:#52676b}.noise-metrics strong{display:block;font-size:27px;color:#103c43;margin-top:8px}</style>
+</section>
+
+<!-- EMERGENCY ALERTS -->
+
+<section id="page-emergencies" class="hidden">
+
+    <div class="panel">
+
+        <h2>Emergency response centre</h2><p class="muted">Acknowledge requests promptly. Resolve only after assistance is provided.</p>
+<div class="opd-stats"><div class="stat"><div class="stat-label">Active</div><div class="stat-number" id="em-active">—</div></div><div class="stat"><div class="stat-label">Resolved</div><div class="stat-number" id="em-resolved">—</div></div><div class="stat"><div class="stat-label">Avg. acknowledgement</div><div class="stat-number" id="em-average">—</div></div></div>
+
+        <div id="emergency-list">
+            Loading alerts...
+        </div>
+
+    </div>
+
+</section>
+
+<!-- OPD QUEUE -->
+
+<section id="page-opd" class="hidden">
+
+    <div class="panel">
+
+        <h2>OPD Patient Queue</h2>
+
+        <p class="muted">
+            Doctor-wise waiting list and consultation status.
+        </p>
+
+        <a class="registration-link"
+           href="/opd/register"
+           target="_blank"
+           rel="noopener">
+            Patient Registration
+        </a>
+
+        <div class="opd-controls">
+
+            <div>
+
+                <label for="opd-doctor">
+                    Select Doctor
+                </label>
+
+                <select id="opd-doctor">
+                    <option value="">Select a doctor</option>
+                </select>
+
+            </div>
+
+            <div>
+
+                <button class="action" id="opd-refresh">
+                    Refresh Queue
+                </button>
+
+                <button class="action" id="opd-call-next">
+                    Call Next Patient
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="opd-stats">
+
+            <div class="stat">
+                <div class="stat-label">Waiting</div>
+                <div class="stat-number" id="opd-waiting">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">Called</div>
+                <div class="stat-number" id="opd-called">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">Completed</div>
+                <div class="stat-number" id="opd-completed">0</div>
+            </div>
+
+        </div>
+
+        <div id="opd-message" class="opd-message"></div>
+
+        <div class="opd-table-wrap">
+
+            <table class="opd-table">
+
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Patient</th>
+                        <th>Age</th>
+                        <th>Mobile</th>
+                        <th>Status</th>
+                        <th>Registered</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="opd-table-body">
+                    <tr>
+                        <td colspan="7">
+                            Please select a doctor.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section id="page-settings" class="hidden">
+
+    <div class="panel">
+
+        <h2>System Settings</h2>
+
+        <p>Controller: Arduino Nano</p>
+
+        <p>Serial Port: COM5</p>
+
+        <p>Baud Rate: 9600</p>
+
+        <p>Noise Alert Duration: 8 seconds</p>
+
+        <p>Bed 1: Hardware connected</p>
+
+        <p>Beds 2–8: Website demonstration</p>
+
+        <p id="settings-connection">
+            Checking Arduino connection...
+        </p>
+
+    </div>
+
+</section>
+
+</main>
+</div>
+
+<dialog id="reserve-dialog" style="border:1px solid #dce5e5;border-radius:16px;padding:24px;width:min(440px,90vw)"><h2 id="reserve-title">Reserve bed</h2><form id="reserve-form" class="admission-form"><label>Patient name<input name="name" required maxlength="100"></label><label>Expected admission date<input type="date" name="date"></label><label>Remarks<input name="remarks" maxlength="200"></label><button class="action" type="submit">Confirm reservation</button><button class="action" type="button" onclick="this.closest('dialog').close()">Cancel</button><p id="reserve-error" role="alert"></p></form></dialog>
+<script>
+
+"use strict";
+
+// ==========================================
+// GLOBAL VARIABLES
+// ==========================================
+
+const statuses = [
+    "Available",
+    "Occupied",
+    "Cleaning",
+    "Reserved"
+];
+
+let beds = {
+    "Bed 1": "Available",
+    "Bed 2": "Available",
+    "Bed 3": "Available",
+    "Bed 4": "Available",
+    "Bed 5": "Available",
+    "Bed 6": "Available",
+    "Bed 7": "Available",
+    "Bed 8": "Available"
+};
+
+const savingBeds = new Set();
+
+let lastEmergencySignature = "";
+let emergencyFetchRunning = false;
+
+const headingIcons = {"emergencies": "<svg viewBox=\"0 0 64 64\"><g class=\"anatomy\"><path d=\"M31 22C24 8 35 3 43 9L47 16 40 21 37 14 33 27\" fill=\"#b52c42\" stroke=\"#812237\" stroke-width=\"2\"/><path d=\"M22 27 15 10 22 7 29 25M42 27 52 14 57 18 48 33\" fill=\"#6489ae\" stroke=\"#426584\" stroke-width=\"2\"/><path d=\"M29 22C18 13 7 24 10 36 13 49 30 57 43 61 53 50 58 36 49 25 43 18 35 18 29 22Z\" fill=\"#cf4254\" stroke=\"#92283c\" stroke-width=\"2\"/><path d=\"M29 22Q38 32 34 43L43 59M34 39 21 34 17 26M35 44 47 36M34 43 27 49\" fill=\"none\" stroke=\"#f8a1a0\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M17 30Q13 40 25 48\" fill=\"none\" stroke=\"#ed7781\" stroke-width=\"4\" stroke-linecap=\"round\"/></g></svg>", "beds": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g class=\"bed-motion\"><path d=\"M9 15v39m46-24v24M9 46h46M9 31h37q9 0 9 9v6H9\"/><rect x=\"14\" y=\"23\" width=\"13\" height=\"8\" rx=\"3\" fill=\"#b5dfd7\"/><path d=\"M30 31V22h15q10 0 10 9\" fill=\"#b5dfd7\"/></g></svg>", "verification": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"32\" cy=\"32\" r=\"23\" opacity=\".35\"/><path class=\"tick-motion\" d=\"m19 32 9 9 18-20\" pathLength=\"1\" stroke-width=\"6\"/></svg>", "noise": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"><path class=\"sound-motion\" style=\"animation-delay:-0.0s\" d=\"M10 24v16\"/><path class=\"sound-motion\" style=\"animation-delay:-0.13s\" d=\"M21 15v34\"/><path class=\"sound-motion\" style=\"animation-delay:-0.26s\" d=\"M32 7v50\"/><path class=\"sound-motion\" style=\"animation-delay:-0.39s\" d=\"M43 15v34\"/><path class=\"sound-motion\" style=\"animation-delay:-0.52s\" d=\"M54 24v16\"/></svg>", "opd": "<svg viewBox=\"0 0 64 64\" fill=\"currentColor\"><g class=\"queue-motion\"><g style=\"animation-delay:-0.0s\"><circle cx=\"12\" cy=\"22\" r=\"6\"/><rect x=\"5\" y=\"31\" width=\"14\" height=\"20\" rx=\"6\"/></g><g style=\"animation-delay:-0.3s\"><circle cx=\"32\" cy=\"22\" r=\"6\"/><rect x=\"25\" y=\"31\" width=\"14\" height=\"20\" rx=\"6\"/></g><g style=\"animation-delay:-0.6s\"><circle cx=\"52\" cy=\"22\" r=\"6\"/><rect x=\"45\" y=\"31\" width=\"14\" height=\"20\" rx=\"6\"/></g></g></svg>", "dashboard": "<svg viewBox=\"0 0 64 64\" fill=\"currentColor\"><g class=\"bed-motion\"><rect x=\"10\" y=\"10\" width=\"19\" height=\"19\" rx=\"5\"/><rect x=\"35\" y=\"10\" width=\"19\" height=\"19\" rx=\"5\" opacity=\".6\"/><rect x=\"10\" y=\"35\" width=\"19\" height=\"19\" rx=\"5\" opacity=\".6\"/><rect x=\"35\" y=\"35\" width=\"19\" height=\"19\" rx=\"5\"/></g></svg>", "settings": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\"><circle cx=\"32\" cy=\"32\" r=\"18\"/><circle cx=\"32\" cy=\"32\" r=\"7\"/><path d=\"M32 5v9m0 36v9M5 32h9m36 0h9M13 13l7 7m24 24 7 7M13 51l7-7m24-24 7-7\"/></svg>"};
+let headingPage="dashboard", headingUrgent=false, headingNoise="noise-offline";
+function renderHeading(page){headingPage=page; const title=document.getElementById("page-title"); const icon=document.createElement("span"); icon.className="heading-icon"; icon.dataset.kind=page; icon.setAttribute("aria-hidden","true"); icon.innerHTML=headingIcons[page]||headingIcons.dashboard; if(page==="emergencies"&&headingUrgent)icon.classList.add("urgent"); if(page==="noise")icon.classList.add(headingNoise); title.replaceChildren(icon,document.createTextNode(pageNames[page]));}
+const pageNames = {
+    dashboard: "Dashboard",
+    beds: "Bed Management",
+    verification: "Bed Verification",
+    noise: "Noise Monitoring",
+    emergencies: "Emergency Alerts",
+    opd: "OPD Queue",
+    settings: "Settings"
+};
+
+// ==========================================
+// SAFE HTML
+// ==========================================
+
+function escapeHtml(value) {
+
+    return String(value).replace(
+        /[&<>"']/g,
+        char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]
+    );
+}
+
+// ==========================================
+// CONNECTION STATUS
+// ==========================================
+
+async function loadConnection() {
+
+    const element = document.getElementById(
+        "connection-status"
+    );
+
+    const settings = document.getElementById(
+        "settings-connection"
+    );
+
+    try {
+
+        const response = await fetch(
+            "/api/connection",
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Connection API error");
+        }
+
+        const data = await response.json();
+
+        if (data.arduino_connected) {
+
+            element.textContent = "● Arduino Connected";
+            element.className = "success-text";
+
+            settings.textContent =
+                "Arduino connected on " + data.port;
+
+            settings.className = "success-text";
+
+        } else {
+
+            element.textContent = "● Arduino Offline";
+            element.className = "error-text";
+
+            settings.textContent =
+                "Check Arduino USB and COM5 connection.";
+
+            settings.className = "error-text";
+        }
+
+    } catch (error) {
+
+        element.textContent = "Website Server Offline";
+        element.className = "error-text";
+
+        settings.textContent = "Server unavailable.";
+    }
+}
+
+// ==========================================
+// BED MANAGEMENT
+// ==========================================
+
+function statusClass(status) {
+    return "status-" + String(status).toLowerCase();
+}
+
+function renderBedCards(containerId, editable) {
+
+    const container = document.getElementById(containerId);
+
+    container.innerHTML = Object.entries(beds).map(
+        ([bed, status]) => {
+
+            const safeBed = escapeHtml(bed);
+            const safeStatus = escapeHtml(status);
+
+            const bedId = bed.replace(/\s/g, "-");
+
+            let controls = "";
+
+            if (editable) {
+
+                const options = statuses.map(option => `
+
+                    <option value="${option}"
+                        ${option === status ? "selected" : ""}>
+                        ${option}
+                    </option>
+
+                `).join("");
+
+                controls = `
+
+                    <label for="select-${bedId}">
+                        Choose Status
+                    </label>
+
+                    <select id="select-${bedId}">
+                        ${options}
+                    </select>
+
+                    <button type="button"
+                            class="action"
+                            data-update-bed="${safeBed}">
+                        Update Status
+                    </button>
+
+                    <div class="message"
+                         id="message-${bedId}">
+                    </div>
+
+                `;
+            }
+
+            return `
+
+                <div class="bed-card ward-bed ${statusClass(status)}" ${editable?'':`data-ward-bed="${safeBed}" tabindex="0" role="button" aria-label="Manage ${safeBed}"`}>
+                    ${editable?'':`<div class="ward-illustration"><svg viewBox="0 0 100 78" aria-hidden="true"><rect x="19" y="5" width="62" height="68" rx="9" fill="currentColor" opacity=".12"/><rect x="25" y="10" width="50" height="58" rx="7" fill="white" stroke="currentColor" stroke-width="2"/><rect x="34" y="15" width="32" height="15" rx="5" fill="currentColor" opacity=".3"/><rect x="29" y="34" width="42" height="29" rx="4" fill="currentColor" opacity=".55"/><path d="M19 7v64M81 7v64" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>`}
+                    <div class="bed-heading">
+
+                        <h3><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v15m18-8v8M3 17h18M3 12h18v5M8 12V8h9a4 4 0 0 1 4 4"/><rect x="4" y="8" width="4" height="4" rx="1"/></svg> ${safeBed}</h3>
+
+                        <span class="status ${statusClass(status)}">
+                            ${safeStatus}
+                        </span>
+
+                    </div>
+
+                    <p class="muted">
+                        ${bed === "Bed 1"
+                            ? "Arduino controlled"
+                            : "Website demonstration"}
+                    </p>
+
+                    ${controls}
+
+                </div>
+
+            `;
+        }
+    ).join("");
+}
+
+function updateBedCounts() {
+
+    document.getElementById("total-beds").textContent =
+        Object.keys(beds).length;
+
+    document.getElementById("available-beds").textContent =
+        Object.values(beds).filter(
+            status => status === "Available"
+        ).length;
+
+    document.getElementById("occupied-beds").textContent =
+        Object.values(beds).filter(
+            status => status === "Occupied"
+        ).length;
+}
+
+function renderBeds() {
+
+    renderBedCards("dashboard-beds", false);
+
+    renderBedCards("management-beds", true);
+
+    renderBedCards("verification-beds", false);
+
+    updateBedCounts();
+}
+
+async function loadBeds() {
+
+    try {
+
+        const response = await fetch(
+            "/api/beds",
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Bed API error");
+        }
+
+        const serverBeds = await response.json();
+
+        let changed = false;
+
+        for (const bed of Object.keys(serverBeds)) {
+
+            if (
+                !savingBeds.has(bed)
+                && beds[bed] !== serverBeds[bed]
+            ) {
+
+                beds[bed] = serverBeds[bed];
+                changed = true;
+            }
+        }
+
+        if (changed) {
+
+            renderBedCards("dashboard-beds", false);
+
+            renderBedCards("verification-beds", false);
+
+            const management = document.getElementById(
+                "management-beds"
+            );
+
+            if (
+                !management.contains(document.activeElement)
+                && savingBeds.size === 0
+            ) {
+                renderBedCards("management-beds", true);
+            }
+
+            updateBedCounts();
+        }
+
+    } catch (error) {
+
+        console.error("Bed loading error:", error);
+    }
+}
+
+async function saveBedStatus(bed, status, button) {
+
+    if (savingBeds.has(bed)) return;
+
+    savingBeds.add(bed);
+    button.disabled = true;
+
+    const bedId = bed.replace(/\s/g, "-");
+
+    let message = document.getElementById(
+        "message-" + bedId
+    );
+
+    message.textContent = "Updating...";
+    message.className = "message";
+
+    try {
+
+        const response = await fetch("/api/beds", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                bed: bed,
+                status: status
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.error || "Update failed"
+            );
+        }
+
+        beds = {
+            ...beds,
+            ...result.beds
+        };
+
+        renderBeds();
+
+        message = document.getElementById(
+            "message-" + bedId
+        );
+
+        if (result.arduino_sent === false) {
+
+            message.textContent =
+                "Website updated. Arduino command failed.";
+
+            message.className = "message error-text";
+
+        } else if (bed !== "Bed 1") {
+
+            message.textContent =
+                "Updated to " + result.status +
+                " (Website only)";
+
+            message.className = "message success-text";
+
+        } else {
+
+            message.textContent =
+                "Updated to " + result.status +
+                ". Arduino command sent.";
+
+            message.className = "message success-text";
+        }
+
+    } catch (error) {
+
+        message = document.getElementById(
+            "message-" + bedId
+        );
+
+        message.textContent = error.message;
+        message.className = "message error-text";
+
+    } finally {
+
+        savingBeds.delete(bed);
+
+        const currentButton = document.querySelector(
+            `[data-update-bed="${bed}"]`
+        );
+
+        if (currentButton) {
+            currentButton.disabled = false;
+        }
+    }
+}
+
+document.addEventListener("click", function(event) {
+
+    const button = event.target.closest(
+        "[data-update-bed]"
+    );
+
+    if (!button) return;
+
+    const bed = button.dataset.updateBed;
+
+    const select = document.getElementById(
+        "select-" + bed.replace(/\s/g, "-")
+    );
+
+    if (!select) return;
+
+    if(select.value === 'Reserved') { openReservation(bed); return; }
+    saveBedStatus(bed, select.value, button);
+});
+
+// ==========================================
+// NOISE MONITORING
+// ==========================================
+
+function updateNoiseDisplay(status, level) {
+ headingNoise=status==="Noise Detected"?"noise-detected":status==="Silent"?"noise-silent":"noise-offline"; if(headingPage==="noise"){const i=document.querySelector("#page-title .heading-icon"); if(i){i.classList.remove("noise-detected","noise-silent","noise-offline");i.classList.add(headingNoise);}}
+
+    const elements = [
+
+        document.getElementById("noise-status"),
+
+        document.getElementById("dashboard-noise")
+    ];
+
+    elements.forEach(element => {
+
+        if(element.dataset.displayStatus !== status){ element.dataset.displayStatus=status; element.textContent = status;
+        const wave = document.createElement("span"); wave.className="wave"; wave.setAttribute("aria-hidden","true"); for(let i=0;i<7;i++){const bar=document.createElement("i");bar.style.animationDelay=`-${i*.17}s`;bar.style.height=`${[12,23,34,19,30,22,12][i]}px`;wave.append(bar);} element.prepend(wave); }
+
+        element.classList.remove(
+            "noise-detected",
+            "noise-silent",
+            "noise-offline"
+        );
+
+        if (status === "Noise Detected") {
+
+            element.classList.add("noise-detected");
+
+        } else if (status === "Silent") {
+
+            element.classList.add("noise-silent");
+
+        } else {
+
+            element.classList.add("noise-offline");
+        }
+    });
+
+    document.getElementById("noise-level").textContent =
+        level;
+
+    document.getElementById("dashboard-level").textContent =
+        level;
+}
+
+function noiseMetrics(d){
+ const fmt=v=>v==null?'—':`${Math.floor(v/60)}m ${Math.floor(v%60)}s`;
+ for(const [id,value] of Object.entries({'nm-count':d.violations??'—','nm-current':fmt(d.current_seconds),'nm-total':fmt(d.noisy_seconds),'nm-quiet':d.quiet_percent==null?'—':`${d.quiet_percent}%`})) document.getElementById(id).textContent=value;
+ const body=document.getElementById('nm-history'); body.replaceChildren();
+ for(const e of d.history||[]){const tr=document.createElement('tr');for(const v of [e.start,e.end||'—',fmt(e.duration),e.result]){const td=document.createElement('td');td.textContent=v;tr.append(td)}body.append(tr)}
+ if(!body.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='No noise events recorded';tr.append(td);body.append(tr)}
+}
+async function loadNoise() {
+
+    try {
+
+        const response = await fetch(
+            "/api/noise",
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Noise API error");
+        }
+
+        const data = await response.json();
+
+        updateNoiseDisplay(
+            data.status || "Sensor Offline",
+            data.level ?? 0
+        );
+        noiseMetrics(data);
+
+    } catch (error) {
+
+        updateNoiseDisplay("Sensor Offline", 0);
+        noiseMetrics({});
+
+        console.error("Noise error:", error);
+    }
+}
+
+// ==========================================
+// EMERGENCY ALERTS
+// ==========================================
+
+function duration(seconds) {
+    const n = Math.max(0, Math.floor(seconds));
+    return `${Math.floor(n/60)}m ${String(n%60).padStart(2,"0")}s`;
+}
+function updateEmergencyTimers() {
+    document.querySelectorAll('[data-start-ts]').forEach(el => {
+        el.textContent = duration(Date.now()/1000 - Number(el.dataset.startTs));
+    });
+}
+setInterval(updateEmergencyTimers, 1000);
+async function loadEmergencies() {
+    if (emergencyFetchRunning) return;
+    emergencyFetchRunning = true;
+    try {
+        const response = await fetch('/api/emergencies', {cache:'no-store'});
+        if (!response.ok) throw new Error('Emergency API error');
+        const alerts = await response.json();
+        const active = alerts.filter(a=>!a.resolved_ts);
+ headingUrgent=active.some(a=>!a.acknowledged); if(headingPage==="emergencies")document.querySelector("#page-title .heading-icon")?.classList.toggle("urgent",headingUrgent);
+        const resolved = alerts.filter(a=>a.resolved_ts);
+        const ack = alerts.filter(a=>a.acknowledged_ts);
+        document.getElementById('emergency-count').textContent = active.length;
+        document.getElementById('emergency-count').closest('.stat').classList.toggle('heart-active', active.some(a=>!a.acknowledged));
+        document.getElementById('em-active').textContent = active.length;
+        document.getElementById('em-resolved').textContent = resolved.length;
+        document.getElementById('em-average').textContent = ack.length ? duration(ack.reduce((sum,a)=>sum+a.acknowledged_ts-a.created_ts,0)/ack.length) : '—';
+        const signature = JSON.stringify(alerts);
+        if (signature === lastEmergencySignature) return;
+        const card = a => `<article class="alert ${a.resolved_ts?'acknowledged':a.acknowledged?'em-progress':'heart-active'}">
+          <div class="bed-heading"><strong><svg class="ico emergency-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21 3.5 12.5C-2 7 6 0 12 6c6-6 14 1 8.5 6.5Z"/></svg> ${escapeHtml(a.bed)} · Request #${a.id}</strong><span class="status">${a.resolved_ts?'Resolved':a.acknowledged?'Acknowledged':'Assistance required'}</span></div>
+          <p>${escapeHtml(a.message)}</p><div class="muted">Raised: ${escapeHtml(a.time)}</div>
+          <p><strong>Acknowledgement time:</strong> ${a.acknowledged_ts?duration(a.acknowledged_ts-a.created_ts):`<span data-start-ts="${a.created_ts}"></span>`}</p>
+          ${a.acknowledged_at?`<div class="muted">Acknowledged: ${escapeHtml(a.acknowledged_at)}</div>`:''}
+          <p><strong>Total resolution time:</strong> ${a.resolved_ts?duration(a.resolved_ts-a.created_ts):`<span data-start-ts="${a.created_ts}"></span>`}</p>
+          ${a.resolved_at?`<div class="muted">Resolved: ${escapeHtml(a.resolved_at)}</div>`:`<button class="action" data-em-id="${a.id}" data-em-action="${a.acknowledged?'resolve':'acknowledge'}">${a.acknowledged?'Mark as resolved':'Acknowledge alert'}</button>`}
+          </article>`;
+        document.getElementById('emergency-list').innerHTML = `<h3>Active requests</h3>${active.map(card).join('')||'<p class="muted">No active requests.</p>'}<h3>Resolved history</h3>${resolved.map(card).join('')||'<p class="muted">No resolved requests yet.</p>'}`;
+        lastEmergencySignature = signature;
+        updateEmergencyTimers();
+    } catch(error) {
+        lastEmergencySignature = '';
+        for(const id of ['emergency-count','em-active','em-resolved','em-average']) document.getElementById(id).textContent='—';
+        document.getElementById('emergency-list').textContent='Could not load emergency alerts.';
+    } finally { emergencyFetchRunning=false; }
+}
+document.addEventListener('click', async event=>{
+    const button=event.target.closest('[data-em-action]');
+    if(!button) return;
+    if(button.dataset.emAction==='resolve' && !confirm('Confirm assistance has been provided?')) return;
+    button.disabled=true;
+    try {
+        const r=await fetch(`/api/emergencies/${button.dataset.emId}/${button.dataset.emAction}`,{method:'POST'});
+        if(!r.ok) throw new Error('Update failed');
+        lastEmergencySignature='';
+        await loadEmergencies();
+    } catch(e) { alert('Could not update emergency. Please retry.'); }
+    finally {button.disabled=false;}
+});
+
+// ==========================================
+// OPD DOCTOR LIST
+// ==========================================
+
+async function loadOPDDoctors() {
+
+    const select = document.getElementById("opd-doctor");
+
+    const previousDoctor = select.value;
+
+    try {
+
+        const response = await fetch(
+            "/api/opd/doctors",
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Doctor list unavailable");
+        }
+
+        const doctors = await response.json();
+
+        select.innerHTML =
+            '<option value="">Select a doctor</option>';
+
+        Object.entries(doctors).forEach(([id, doctor]) => {
+
+            const option = document.createElement("option");
+
+            option.value = id;
+
+            option.textContent =
+                doctor.name + " - " + doctor.specialty;
+
+            select.appendChild(option);
+        });
+
+        if (doctors[previousDoctor]) {
+
+            select.value = previousDoctor;
+        }
+
+    } catch (error) {
+
+        showOPDMessage(error.message, true);
+    }
+}
+
+function showOPDMessage(message, isError = false) {
+
+    const element = document.getElementById(
+        "opd-message"
+    );
+
+    element.textContent = message;
+
+    element.className =
+        "opd-message " +
+        (isError ? "error-text" : "success-text");
+}
+
+// ==========================================
+// OPD QUEUE DISPLAY
+// ==========================================
+
+function renderOPDQueue(data) {
+
+    const tbody = document.getElementById(
+        "opd-table-body"
+    );
+
+    const patients = data.patients || [];
+
+    document.getElementById("opd-waiting").textContent =
+        data.waiting ?? 0;
+
+    document.getElementById("opd-called").textContent =
+        data.called ?? 0;
+
+    document.getElementById("opd-completed").textContent =
+        data.completed ?? 0;
+
+    if (!patients.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7">
+                    No patients registered for this doctor.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = patients.map(patient => {
+
+        let statusClassName = "opd-waiting";
+
+        if (patient.status === "Called") {
+            statusClassName = "opd-called";
+        }
+
+        if (patient.status === "Completed") {
+            statusClassName = "opd-completed";
+        }
+
+        const actions = {Called:[['complete','Complete'],['unattended','Unattended'],['reports','Report follow-up'],['cancel','Cancel']],Waiting:[['cancel','Cancel']],Unattended:[['rejoin','Rejoin'],['cancel','Cancel']], 'Awaiting Reports':[['ready','Reports ready'],['cancel','Cancel']], 'Report Ready':[['report-call','Call for review'],['cancel','Cancel']]};
+        let action = (actions[patient.status] || []).filter(([a])=>a!=='rejoin'||!patient.rejoined).map(([a,label])=>`<button class="action opd-mini ${a}" data-opd-action="${a}" data-patient="${escapeHtml(patient.id)}">${label}</button>`).join('');
+        if (patient.status === 'Unattended') statusClassName='opd-missed';
+        if (patient.status.includes('Report')) statusClassName='opd-report';
+        if (patient.status === 'Cancelled') statusClassName='opd-missed';
+        return `
+
+            <tr>
+
+                <td>${escapeHtml(patient.token)}</td>
+
+                <td>${escapeHtml(patient.name)}</td>
+
+                <td>${escapeHtml(patient.age)}</td>
+
+                <td>${escapeHtml(patient.mobile)}</td>
+
+                <td>
+
+                    <span class="opd-status ${statusClassName}">
+
+                        ${escapeHtml(patient.status)}
+
+                    </span>
+
+                </td>
+
+                <td>
+                    ${escapeHtml(patient.registered_at || "")}
+                </td>
+
+                <td>${action}</td>
+
+            </tr>
+
+        `;
+
+    }).join("");
+}
+
+async function loadOPDQueue() {
+
+    const doctorId = document.getElementById(
+        "opd-doctor"
+    ).value;
+
+    const tbody = document.getElementById(
+        "opd-table-body"
+    );
+
+    if (!doctorId) {
+
+        document.getElementById("opd-waiting").textContent = 0;
+
+        document.getElementById("opd-called").textContent = 0;
+
+        document.getElementById("opd-completed").textContent = 0;
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7">
+                    Please select a doctor.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+
+            "/api/opd/queue?doctor_id=" +
+            encodeURIComponent(doctorId),
+
+            { cache: "no-store" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.error || "Queue loading failed"
+            );
+        }
+
+        if (
+            document.getElementById("opd-doctor").value
+            !== doctorId
+        ) {
+            return;
+        }
+
+        renderOPDQueue(result[doctorId]);
+
+    } catch (error) {
+
+        showOPDMessage(error.message, true);
+    }
+}
+
+// ==========================================
+// CALL NEXT PATIENT
+// ==========================================
+
+async function callNextOPDPatient() {
+
+    const doctorId = document.getElementById(
+        "opd-doctor"
+    ).value;
+
+    if (!doctorId) {
+
+        showOPDMessage(
+            "Please select a doctor first.",
+            true
+        );
+
+        return;
+    }
+
+    const button = document.getElementById(
+        "opd-call-next"
+    );
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            "/api/opd/call-next",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    doctor_id: doctorId
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.error || "Could not call patient"
+            );
+        }
+
+        showOPDMessage(
+
+            "Now calling Token " +
+            result.patient.token +
+            " - " +
+            result.patient.name
+        );
+
+        await loadOPDQueue();
+
+    } catch (error) {
+
+        showOPDMessage(error.message, true);
+
+    } finally {
+
+        button.disabled = false;
+    }
+}
+
+// ==========================================
+// COMPLETE PATIENT
+// ==========================================
+
+async function completeOPDPatient(patientId) {
+
+    try {
+
+        const response = await fetch(
+
+            "/api/opd/complete/" +
+            encodeURIComponent(patientId),
+
+            { method: "POST" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.error || "Could not complete patient"
+            );
+        }
+
+        showOPDMessage(
+            "Patient consultation completed successfully."
+        );
+
+        await loadOPDQueue();
+
+    } catch (error) {
+
+        showOPDMessage(error.message, true);
+    }
+}
+
+// ==========================================
+// OPD EVENT LISTENERS
+// ==========================================
+
+document.getElementById("opd-doctor")
+    .addEventListener("change", loadOPDQueue);
+
+document.getElementById("opd-refresh")
+    .addEventListener("click", loadOPDQueue);
+
+document.getElementById("opd-call-next")
+    .addEventListener("click", callNextOPDPatient);
+
+document.getElementById("opd-table-body").addEventListener("click", async event=>{
+ const b=event.target.closest('[data-opd-action]'); if(!b)return;
+ const a=b.dataset.opdAction, id=encodeURIComponent(b.dataset.patient);
+ if(a==='cancel'&&!confirm('Cancel this appointment?'))return;
+ b.disabled=true;
+ try { const r=await fetch(a==='complete'?'/api/opd/complete/'+id:'/api/opd/action/'+id+'/'+a,{method:'POST'}); const d=await r.json(); if(!r.ok)throw Error(d.error); showOPDMessage('Appointment updated.'); await loadOPDQueue(); }catch(e){showOPDMessage(e.message,true);}finally{b.disabled=false;}
+});
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+
+    button.addEventListener("click", async function() {
+
+        const page = button.dataset.page;
+
+        document.querySelectorAll("main section")
+            .forEach(section => {
+
+                section.classList.add("hidden");
+            });
+
+        document.getElementById(
+            "page-" + page
+        ).classList.remove("hidden");
+
+        document.querySelectorAll(".nav-btn")
+            .forEach(nav => {
+
+                nav.classList.toggle(
+                    "active",
+                    nav === button
+                );
+            });
+
+        renderHeading(page);
+
+        if (page === "beds") {
+            renderBedCards("management-beds", true);
+        }
+
+        if (page === "opd") {
+
+            await loadOPDDoctors();
+
+            await loadOPDQueue();
+        }
+    });
+});
+
+// ==========================================
+// START SMARTCARE DASHBOARD
+// ==========================================
+
+renderBeds();
+
+loadBeds();
+
+loadNoise();
+
+loadEmergencies();
+
+loadConnection();
+
+setInterval(loadBeds, 3000);
+
+setInterval(loadNoise, 500);
+
+setInterval(loadEmergencies, 1500);
+
+setInterval(loadConnection, 2000);
+
+setInterval(() => {
+
+    const opdPage = document.getElementById("page-opd");
+
+    if (!opdPage.classList.contains("hidden")) {
+
+        loadOPDQueue();
+    }
+
+}, 3000);
+
+
+let admissionSignature = "";
+let admissionBusy = false;
+async function loadAdmissions(){
+ const container=document.getElementById("admission-cards");
+ if(admissionBusy || container.contains(document.activeElement)) return;
+ try{
+ const r=await fetch('/api/admissions',{cache:'no-store'}); if(!r.ok) throw Error('Unable to load profiles');
+ const d=await r.json(); const sig=JSON.stringify(d); if(sig===admissionSignature)return; admissionSignature=sig;
+ container.innerHTML=Object.entries(d.beds).map(([bed,status])=>{
+ const p=d.admissions[bed]; const reservation=d.reservations[bed]; const safe=escapeHtml(bed);
+ const options=Object.entries(d.doctors).map(([id,v])=>`<option value="${escapeHtml(id)}">${escapeHtml(v.name)}</option>`).join('');
+ const targets=Object.keys(d.beds).filter(b=>b!==bed && d.beds[b]==='Available' && !d.admissions[b]);
+ return `<div class="bed-card admission-form"><h3>${safe}</h3><p class="muted">${escapeHtml(status)}</p>`+(p?`<h3>${escapeHtml(p.name)}</h3><p>Patient ID: ${escapeHtml(p.id)}<br>Age: ${escapeHtml(p.age)}<br>Doctor: ${escapeHtml(p.doctor)}<br>Admitted: ${escapeHtml(p.admitted)}</p><form data-admission="transfer" data-bed="${safe}"><label>Transfer to<select name="target" required>${targets.map(b=>`<option>${escapeHtml(b)}</option>`).join('')}</select></label><button class="action" ${targets.length?'':'disabled'}>Transfer patient</button></form><form data-admission="discharge" data-bed="${safe}"><button class="action">Discharge patient</button></form>`: ['Available','Reserved'].includes(status)?`<form data-admission="admit" data-bed="${safe}"><label>Patient name<input name="name" required maxlength="100" placeholder="Demo patient" value="${escapeHtml(reservation?.name || '')}" ${reservation?'readonly':''}></label><label>Age<input name="age" type="number" min="0" max="120" required></label><label>Assigned doctor<select name="doctor" required>${options}</select></label><button class="action">Admit patient</button></form>${reservation?`<p>Reserved for ${escapeHtml(reservation.name)} · ${escapeHtml(reservation.date || "Date not specified")}<br>${escapeHtml(reservation.remarks)}</p><form data-admission="cancel" data-bed="${safe}"><button class="action">Cancel reservation</button></form>`:""}`:'<p>No patient profile. Set bed to Available or Reserved before admission.</p>')+'</div>';
+ }).join('');
+ document.getElementById('bed-history').innerHTML=d.history.length?`<table class="opd-table"><thead><tr><th>Time</th><th>Bed</th><th>Activity</th><th>Patient</th></tr></thead><tbody>${d.history.map(e=>`<tr><td>${escapeHtml(e.time)}</td><td>${escapeHtml(e.bed)}</td><td>${escapeHtml(e.action)}</td><td>${escapeHtml(e.patient?.name||'—')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No activity recorded yet.</p>';
+ }catch(e){document.getElementById('admission-message').textContent=e.message;}
+}
+document.addEventListener('submit',async e=>{
+ const f=e.target.closest('form[data-admission]'); if(!f)return; e.preventDefault(); if(admissionBusy)return;
+ const action=f.dataset.admission; if(action!=='admit'&&!confirm('Confirm '+action+'?'))return;
+ admissionBusy=true; const button=f.querySelector('button');button.disabled=true;
+ const msg=document.getElementById('admission-message');
+ try{const r=await fetch('/api/admissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(f)),bed:f.dataset.bed,action})});const d=await r.json();if(!r.ok)throw Error(d.error||'Update failed');msg.textContent=d.arduino_sent===false?'Saved, but Arduino command failed. Check USB.':'Patient record updated.';admissionSignature='';button.blur();await loadBeds();}catch(e){msg.textContent=e.message;}finally{admissionBusy=false;button.disabled=false;loadAdmissions();}
+});
+loadAdmissions();setInterval(loadAdmissions,3000);
+document.addEventListener('click',e=>{const tile=e.target.closest('[data-ward-bed]');if(tile){document.querySelector('[data-page="beds"]').click();document.getElementById('select-'+tile.dataset.wardBed.replace(' ','-'))?.focus();}});
+document.addEventListener('keydown',e=>{if(e.target.matches('[data-ward-bed]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click();}});
+function openReservation(bed){
+ if(beds[bed] !== 'Available'){alert('Only available beds can be reserved. Existing reservations can be managed below.');return;}
+ const dialog=document.getElementById('reserve-dialog'); dialog.querySelector('form').dataset.bed=bed; dialog.querySelector('form').reset(); document.getElementById('reserve-title').textContent='Reserve '+bed; dialog.showModal();
+}
+document.getElementById('reserve-form').addEventListener('submit',async e=>{
+ e.preventDefault(); const f=e.target; const btn=f.querySelector('button[type=submit]');btn.disabled=true;
+ try{const r=await fetch('/api/admissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(f)),bed:f.dataset.bed,action:'reserve'})});const d=await r.json();if(!r.ok)throw Error(d.error);document.getElementById('reserve-dialog').close();admissionSignature='';await loadBeds();renderBeds();loadAdmissions();document.getElementById('admission-message').textContent=d.arduino_sent===false?'Reserved on website; Arduino command failed.':'Reservation confirmed.';}catch(err){document.getElementById('reserve-error').textContent=err.message;}finally{btn.disabled=false;}
+});
+document.addEventListener('change',e=>{if(e.target.matches('#management-beds select')&&e.target.value==='Reserved')openReservation(e.target.id.replace('select-','').replace('-',' '));});
+
+renderHeading("dashboard");
+</script>
+
+</body>
+</html>
